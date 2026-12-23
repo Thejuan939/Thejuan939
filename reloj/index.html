@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reloj" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Reloj</title>
+  <style>
+    :root {
+      --fg: #ffffff;
+      --fg-dim: #8a8a8a;
+      --accent: #4ade80;
+      --warn: #f87171;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #app {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4vmin;
+      padding-top: calc(4vmin + env(safe-area-inset-top));
+      padding-bottom: calc(4vmin + env(safe-area-inset-bottom));
+      gap: 2vmin;
+    }
+
+    /* Hora principal */
+    #clock {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    #time {
+      font-size: 22vw;
+    }
+
+    #seconds {
+      font-size: 10vw;
+      color: var(--fg-dim);
+      margin-left: 0.15em;
+      font-weight: 600;
+    }
+
+    #ampm {
+      font-size: 7vw;
+      color: var(--fg-dim);
+      margin-left: 0.25em;
+      font-weight: 600;
+    }
+
+    /* Fecha */
+    #date {
+      font-size: 6vw;
+      color: var(--fg);
+      font-weight: 400;
+      text-align: center;
+      text-transform: capitalize;
+    }
+
+    /* Batería */
+    #battery {
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      font-size: 5vw;
+      color: var(--fg-dim);
+      font-weight: 500;
+      margin-top: 1vmin;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #battery.charging #bolt { display: inline; }
+    #bolt { display: none; color: var(--accent); }
+    #battery.low #battery-level { color: var(--warn); }
+    #battery.charging #battery-level { color: var(--accent); }
+
+    /* Overlay de brillo reducido (modo noche) */
+    #dimmer {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      z-index: 5;
+    }
+
+    /* Panel de controles */
+    #controls {
+      position: fixed;
+      bottom: 3vmin;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2vmin;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: 10;
+      width: min(92vw, 520px);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    #controls.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .ctrl-row {
+      display: flex;
+      gap: 2vmin;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--fg);
+      font-size: 3.6vw;
+      padding: 0.7em 1.1em;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:active { background: rgba(255, 255, 255, 0.2); }
+
+    /* Control deslizante de brillo */
+    .dim-control {
+      display: flex;
+      align-items: center;
+      gap: 1.2em;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      padding: 0.6em 1.2em;
+      backdrop-filter: blur(8px);
+    }
+
+    .dim-control .dim-icon {
+      font-size: 4vw;
+      color: var(--fg);
+    }
+
+    .dim-control input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 0.5em;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+    }
+    .dim-control input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.6em;
+      height: 1.6em;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .dim-control input[type="range"]::-moz-range-thumb {
+      width: 1.6em;
+      height: 1.6em;
+      border: none;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    /* En pantallas anchas (landscape / desktop) achicamos tipografías */
+    @media (orientation: landscape) {
+      #time { font-size: 18vh; }
+      #seconds { font-size: 8vh; }
+      #ampm { font-size: 6vh; }
+      #date { font-size: 5vh; }
+      #battery { font-size: 4vh; }
+      .ctrl-btn { font-size: 2.5vh; }
+      .dim-control .dim-icon { font-size: 3vh; }
+    }
+
+    #hint {
+      position: fixed;
+      top: 3vmin;
+      top: calc(3vmin + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 3vw;
+      color: var(--fg-dim);
+      opacity: 0.5;
+      z-index: 10;
+      transition: opacity 0.6s ease;
+    }
+    @media (orientation: landscape) { #hint { font-size: 2vh; } }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="clock">
+      <span id="time">--:--</span>
+      <span id="seconds">--</span>
+      <span id="ampm">--</span>
+    </div>
+    <div id="date">Cargando…</div>
+    <div id="battery">
+      <span id="bolt">⚡</span>
+      <span id="battery-level">--%</span>
+    </div>
+  </div>
+
+  <!-- Capa que oscurece la pantalla para el modo noche -->
+  <div id="dimmer"></div>
+
+  <div id="hint">Toca la pantalla para opciones</div>
+
+  <div id="controls">
+    <div class="dim-control">
+      <span class="dim-icon">🔅</span>
+      <input type="range" id="dim-slider" min="0" max="85" value="0" aria-label="Brillo" />
+      <span class="dim-icon">🔆</span>
+    </div>
+    <div class="ctrl-row">
+      <button class="ctrl-btn" id="fs-btn">⛶ Pantalla completa</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ---------- Reloj ----------
+      var timeEl = document.getElementById("time");
+      var secEl = document.getElementById("seconds");
+      var ampmEl = document.getElementById("ampm");
+      var dateEl = document.getElementById("date");
+
+      var dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      var meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio",
+                   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+      function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+      function tick() {
+        var now = new Date();
+
+        var h = now.getHours();
+        var m = now.getMinutes();
+        var s = now.getSeconds();
+
+        var ampm = h >= 12 ? "PM" : "AM";
+        var h12 = h % 12;
+        if (h12 === 0) h12 = 12;
+
+        timeEl.textContent = h12 + ":" + pad(m);
+        secEl.textContent = pad(s);
+        ampmEl.textContent = ampm;
+
+        var diaSemana = dias[now.getDay()];
+        var diaMes = now.getDate();
+        var mes = meses[now.getMonth()];
+        var anio = now.getFullYear();
+        dateEl.textContent = diaSemana + ", " + diaMes + " de " + mes + " de " + anio;
+      }
+
+      tick();
+      // Sincronizamos al borde del segundo para que los segundos cambien puntuales
+      setTimeout(function () {
+        tick();
+        setInterval(tick, 1000);
+      }, 1000 - (Date.now() % 1000));
+
+      // ---------- Batería ----------
+      var batteryEl = document.getElementById("battery");
+      var levelEl = document.getElementById("battery-level");
+
+      function renderBattery(bat) {
+        var pct = Math.round(bat.level * 100);
+        levelEl.textContent = pct + "%";
+        batteryEl.classList.toggle("charging", bat.charging);
+        batteryEl.classList.toggle("low", !bat.charging && pct <= 20);
+      }
+
+      if (navigator.getBattery) {
+        navigator.getBattery().then(function (bat) {
+          renderBattery(bat);
+          bat.addEventListener("levelchange", function () { renderBattery(bat); });
+          bat.addEventListener("chargingchange", function () { renderBattery(bat); });
+        }).catch(function () {
+          batteryEl.style.display = "none";
+        });
+      } else {
+        // La API de batería no está disponible (p. ej. iOS / algunos navegadores)
+        batteryEl.style.display = "none";
+      }
+
+      // ---------- Wake Lock (mantener pantalla encendida) ----------
+      var wakeLock = null;
+
+      async function requestWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+          wakeLock.addEventListener("release", function () { wakeLock = null; });
+        } catch (e) {
+          // El wake lock puede fallar si la pestaña no está visible; se reintenta al volver.
+        }
+      }
+
+      requestWakeLock();
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") requestWakeLock();
+      });
+
+      // ---------- Brillo reducido (modo noche) ----------
+      var dimmer = document.getElementById("dimmer");
+      var dimSlider = document.getElementById("dim-slider");
+
+      function applyDim(value) {
+        // value 0..85  ->  opacidad del overlay negro 0..0.85
+        dimmer.style.opacity = (value / 100).toString();
+        try { localStorage.setItem("reloj-dim", value); } catch (e) {}
+      }
+
+      // Restauramos el último valor guardado
+      try {
+        var savedDim = localStorage.getItem("reloj-dim");
+        if (savedDim !== null) {
+          dimSlider.value = savedDim;
+          applyDim(parseInt(savedDim, 10));
+        }
+      } catch (e) {}
+
+      dimSlider.addEventListener("input", function () {
+        applyDim(parseInt(dimSlider.value, 10));
+      });
+      // Evitamos que tocar el slider cierre el panel
+      dimSlider.addEventListener("click", function (e) { e.stopPropagation(); });
+
+      // ---------- Pantalla completa + controles ----------
+      var controls = document.getElementById("controls");
+      var fsBtn = document.getElementById("fs-btn");
+      var hint = document.getElementById("hint");
+      var hideTimer = null;
+
+      function showControls() {
+        controls.classList.add("show");
+        hint.style.display = "none";
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(function () {
+          controls.classList.remove("show");
+        }, 5000);
+      }
+
+      document.getElementById("app").addEventListener("click", showControls);
+      // Tocar el overlay oscuro también abre los controles (para poder subir el brillo)
+      dimmer.addEventListener("click", function () {
+        dimmer.style.pointerEvents = "none";
+        showControls();
+      });
+      // Mientras los controles están visibles, dejamos pasar los toques al overlay
+      var obs = new MutationObserver(function () {
+        dimmer.style.pointerEvents = controls.classList.contains("show") ? "none" : "auto";
+      });
+      obs.observe(controls, { attributes: true, attributeFilter: ["class"] });
+      // Estado inicial: si hay atenuación, el overlay captura el primer toque
+      dimmer.style.pointerEvents = "auto";
+
+      function isFullscreen() {
+        return document.fullscreenElement || document.webkitFullscreenElement;
+      }
+
+      function enterFullscreen() {
+        var el = document.documentElement;
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+      }
+
+      function updateFsLabel() {
+        fsBtn.textContent = isFullscreen() ? "⛶ Salir de pantalla completa" : "⛶ Pantalla completa";
+      }
+
+      fsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!isFullscreen()) {
+          enterFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+        requestWakeLock();
+        showControls();
+      });
+
+      document.addEventListener("fullscreenchange", updateFsLabel);
+      document.addEventListener("webkitfullscreenchange", updateFsLabel);
+
+      // ---------- Arranque en pantalla completa ----------
+      // Si la app se abrió como PWA instalada (standalone), ya está sin barras del
+      // navegador. Intentamos además el modo pantalla completa real al primer toque
+      // (los navegadores exigen un gesto del usuario para activarlo).
+      var isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+                         window.matchMedia("(display-mode: fullscreen)").matches ||
+                         window.navigator.standalone === true;
+
+      var autoFsDone = false;
+      function autoFullscreenOnce() {
+        if (autoFsDone) return;
+        autoFsDone = true;
+        if (!isFullscreen()) {
+          try { enterFullscreen(); } catch (e) {}
+        }
+        requestWakeLock();
+      }
+      // El primer toque en cualquier lugar activa pantalla completa real
+      document.addEventListener("click", autoFullscreenOnce, { once: true });
+
+      updateFsLabel();
+
+      // Ocultamos la pista inicial después de unos segundos
+      setTimeout(function () { hint.style.opacity = "0"; }, 6000);
+
+      // ---------- Service Worker (para funcionar offline como PWA) ----------
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
