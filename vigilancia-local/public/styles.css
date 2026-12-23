@@ -1,0 +1,380 @@
+:root {
+  --bg: #0f172a;
+  --bg-soft: #1e293b;
+  --card: #1e293b;
+  --accent: #38bdf8;
+  --accent-2: #0ea5e9;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --danger: #ef4444;
+  --ok: #22c55e;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* ---------- Pantallas ---------- */
+.screen { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ---------- Home ---------- */
+.home-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  gap: 32px;
+  max-width: 560px;
+  margin: 0 auto;
+  width: 100%;
+}
+.logo { text-align: center; }
+.logo h1 { font-size: 1.8rem; margin-top: 12px; letter-spacing: -0.5px; }
+.subtitle { color: var(--muted); margin-top: 8px; font-size: 0.95rem; }
+
+.role-cards { display: grid; gap: 16px; width: 100%; }
+.role-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px;
+  background: var(--card);
+  border: 1px solid #334155;
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.role-card:active { transform: scale(0.98); border-color: var(--accent); }
+.role-icon { font-size: 2.4rem; }
+.role-title { font-size: 1.2rem; font-weight: 600; }
+.role-desc { color: var(--muted); font-size: 0.85rem; text-align: center; }
+
+.conn-status {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+}
+.conn-status.ok { color: var(--ok); }
+.conn-status.err { color: var(--danger); }
+
+/* ---------- Barra superior ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  padding-top: max(12px, env(safe-area-inset-top));
+  background: var(--bg-soft);
+  border-bottom: 1px solid #334155;
+}
+.bar-title { font-weight: 600; flex: 1; }
+.back {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 0;
+}
+.indicator { color: var(--muted); font-size: 0.8rem; }
+.indicator.live { color: var(--ok); animation: pulse 1.6s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+.count-badge {
+  background: var(--accent-2);
+  color: #042f3f;
+  font-weight: 700;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  font-size: 0.85rem;
+}
+
+/* ---------- Modo cámara ---------- */
+.camera-stage { position: relative; flex: 1; background: #000; display: flex; }
+#local-video { width: 100%; height: 100%; object-fit: cover; }
+.camera-overlay {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 16px;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cam-name-input {
+  background: rgba(15,23,42,0.75);
+  border: 1px solid #475569;
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 1rem;
+  width: 100%;
+}
+.cam-viewers { color: #cbd5e1; font-size: 0.85rem; }
+.camera-controls {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  background: var(--bg-soft);
+}
+.ctrl {
+  flex: 1;
+  padding: 14px 8px;
+  background: var(--card);
+  border: 1px solid #334155;
+  color: var(--text);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.ctrl:active { transform: scale(0.97); }
+.ctrl.danger { background: #3b1113; border-color: var(--danger); color: #fca5a5; }
+
+/* ---------- Grilla del visor ---------- */
+.empty-grid { padding: 40px 24px; text-align: center; color: var(--muted); }
+.empty-grid .hint { margin-top: 10px; font-size: 0.9rem; }
+.grid {
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}
+.tile {
+  position: relative;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #334155;
+}
+.tile video { width: 100%; height: 100%; object-fit: cover; }
+.tile-label {
+  position: absolute;
+  left: 8px; bottom: 8px;
+  background: rgba(15,23,42,0.8);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+}
+.tile-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.tile-fs {
+  position: absolute;
+  right: 8px; top: 8px;
+  background: rgba(15,23,42,0.8);
+  border: none;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+/* =============================================================
+   Detección de movimiento y grabación
+   ============================================================= */
+
+/* Insignia REC parpadeante en la barra */
+.rec-badge {
+  color: #fff;
+  background: var(--danger);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  animation: pulse 1.2s infinite;
+}
+
+/* Borde de alerta cuando hay movimiento */
+.camera-stage.motion-alert { outline: 4px solid var(--danger); outline-offset: -4px; }
+
+/* Barra de nivel de movimiento (en la esquina de la cámara) */
+.motion-meter {
+  position: absolute;
+  top: 10px; left: 10px; right: 10px;
+  height: 5px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.motion-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--ok), #eab308, var(--danger));
+  transition: width 0.12s linear;
+}
+
+/* Panel de detección */
+.motion-panel {
+  background: var(--bg-soft);
+  border-top: 1px solid #334155;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.motion-row { display: flex; align-items: center; gap: 12px; }
+.motion-label { display: flex; flex-direction: column; }
+.motion-title { font-weight: 600; font-size: 0.95rem; }
+.motion-sub { color: var(--muted); font-size: 0.8rem; }
+.motion-sub.active { color: var(--ok); }
+.motion-sub.detecting { color: var(--danger); font-weight: 600; }
+
+.sensitivity-row { padding-left: 2px; }
+.sens-label { font-size: 0.85rem; color: var(--muted); min-width: 92px; }
+.sens-val { font-size: 0.85rem; color: var(--text); min-width: 28px; text-align: right; }
+input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+/* Interruptor tipo switch */
+.switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background: #475569; border-radius: 999px; transition: 0.2s;
+}
+.slider::before {
+  content: ""; position: absolute; height: 22px; width: 22px;
+  left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s;
+}
+.switch input:checked + .slider { background: var(--ok); }
+.switch input:checked + .slider::before { transform: translateX(22px); }
+
+/* Botón grabando */
+.ctrl.recording { background: #3b1113; border-color: var(--danger); color: #fca5a5; animation: pulse 1.4s infinite; }
+
+.mini-badge {
+  background: var(--accent-2); color: #042f3f; font-weight: 700;
+  border-radius: 999px; padding: 0 6px; font-size: 0.7rem; margin-left: 2px;
+}
+
+/* Acciones en la barra */
+.bar-action { background: none; border: none; color: var(--accent); font-size: 0.9rem; cursor: pointer; }
+.danger-text { color: #fca5a5; }
+
+/* =============================================================
+   Galería de grabaciones
+   ============================================================= */
+.gallery-info { padding: 10px 16px; color: var(--muted); font-size: 0.82rem; border-bottom: 1px solid #334155; }
+.gallery-list { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.clip {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid #334155;
+  border-radius: 12px; padding: 12px; cursor: pointer;
+}
+.clip:active { transform: scale(0.99); }
+.clip-icon { font-size: 1.6rem; }
+.clip-info { flex: 1; min-width: 0; }
+.clip-name { font-weight: 600; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip-meta { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+.clip-trigger { display: inline-block; font-size: 0.68rem; padding: 1px 7px; border-radius: 999px; margin-left: 6px; }
+.clip-trigger.motion { background: #3b1113; color: #fca5a5; }
+.clip-trigger.manual { background: #0c2a3a; color: #7dd3fc; }
+
+/* Modal reproductor */
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+}
+.modal[hidden] { display: none; }
+.modal-inner { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+.modal-inner video { width: 100%; border-radius: 12px; background: #000; max-height: 70vh; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions .ctrl { flex: 1; }
+
+/* =============================================================
+   Alertas de movimiento en el visor
+   ============================================================= */
+
+/* Botones de la barra (sonido / notificaciones) */
+.bar-toggle {
+  background: var(--card);
+  border: 1px solid #334155;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.bar-toggle.on { background: #0c2a3a; border-color: var(--accent); }
+
+/* Banner que anuncia el último movimiento */
+.alert-banner {
+  background: #3b1113;
+  color: #fecaca;
+  border-bottom: 1px solid var(--danger);
+  padding: 10px 16px;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: slideDown 0.25s ease;
+}
+.alert-banner[hidden] { display: none; }
+.alert-banner::before { content: "🔴"; }
+@keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* Resaltado del tile de la cámara con movimiento */
+.tile.motion {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger), 0 0 18px rgba(239,68,68,0.5);
+  animation: motionPulse 1.2s infinite;
+}
+@keyframes motionPulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--danger), 0 0 18px rgba(239,68,68,0.5); }
+  50% { box-shadow: 0 0 0 2px var(--danger), 0 0 6px rgba(239,68,68,0.25); }
+}
+.tile-motion-flag {
+  position: absolute;
+  left: 8px; top: 8px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+.tile.motion .tile-motion-flag { display: inline-flex; }
+.tile-lastmotion {
+  position: absolute;
+  right: 8px; bottom: 8px;
+  background: rgba(15,23,42,0.8);
+  color: #cbd5e1;
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 8px;
+}
