@@ -1,0 +1,12 @@
+# Dependencias
+node_modules/
+
+# Certificados HTTPS autogenerados (se regeneran solos al arrancar)
+certs/
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db

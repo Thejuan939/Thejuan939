@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Vigilancia Local</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- ============ Pantalla: elegir rol ============ -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <div class="logo">
+        <img src="/icon.svg" alt="" width="72" height="72" />
+        <h1>Vigilancia Local</h1>
+        <p class="subtitle">Video en vivo entre tus dispositivos, por tu WiFi. Sin internet.</p>
+      </div>
+
+      <div class="role-cards">
+        <button class="role-card" id="btn-camera">
+          <span class="role-icon">📷</span>
+          <span class="role-title">Ser cámara</span>
+          <span class="role-desc">Este dispositivo transmite su cámara</span>
+        </button>
+
+        <button class="role-card" id="btn-viewer">
+          <span class="role-icon">🖥️</span>
+          <span class="role-title">Ver cámaras</span>
+          <span class="role-desc">Observa todas las cámaras en una grilla</span>
+        </button>
+      </div>
+
+      <div id="conn-status" class="conn-status">Conectando al servidor…</div>
+    </div>
+  </section>
+
+  <!-- ============ Pantalla: cámara ============ -->
+  <section id="camera" class="screen">
+    <header class="bar">
+      <button class="back" data-back>‹ Volver</button>
+      <span class="bar-title">Modo cámara</span>
+      <span id="rec-badge" class="rec-badge" hidden>● REC</span>
+      <span id="cam-indicator" class="indicator">●</span>
+    </header>
+
+    <div class="camera-stage" id="camera-stage">
+      <video id="local-video" autoplay playsinline muted></video>
+      <div class="camera-overlay">
+        <div class="cam-name-row">
+          <input id="cam-name" class="cam-name-input" placeholder="Nombre de esta cámara" maxlength="24" />
+        </div>
+        <div id="cam-viewers" class="cam-viewers">Sin visores conectados</div>
+      </div>
+      <!-- Barra de nivel de movimiento -->
+      <div class="motion-meter" id="motion-meter" hidden>
+        <div class="motion-meter-fill" id="motion-meter-fill"></div>
+      </div>
+    </div>
+
+    <!-- Panel de detección de movimiento -->
+    <div class="motion-panel">
+      <div class="motion-row">
+        <label class="switch">
+          <input type="checkbox" id="motion-toggle" />
+          <span class="slider"></span>
+        </label>
+        <div class="motion-label">
+          <span class="motion-title">Detección de movimiento</span>
+          <span class="motion-sub" id="motion-state">Desactivada</span>
+        </div>
+      </div>
+      <div class="motion-row sensitivity-row" id="sensitivity-row" hidden>
+        <span class="sens-label">Sensibilidad</span>
+        <input type="range" id="sensitivity" min="1" max="100" value="25" />
+        <span id="sensitivity-val" class="sens-val">25</span>
+      </div>
+    </div>
+
+    <div class="camera-controls">
+      <button id="btn-flip" class="ctrl">🔄 Girar</button>
+      <button id="btn-torch" class="ctrl">🔦 Luz</button>
+      <button id="btn-record" class="ctrl">⏺ Grabar</button>
+      <button id="btn-gallery" class="ctrl">🎞️ Clips <span id="gallery-count" class="mini-badge" hidden>0</span></button>
+      <button id="btn-stop" class="ctrl danger">⏹ Salir</button>
+    </div>
+  </section>
+
+  <!-- ============ Pantalla: galería de grabaciones ============ -->
+  <section id="gallery" class="screen">
+    <header class="bar">
+      <button class="back" id="gallery-back">‹ Cámara</button>
+      <span class="bar-title">Grabaciones</span>
+      <button id="gallery-clear" class="bar-action danger-text">Borrar todo</button>
+    </header>
+    <div id="gallery-info" class="gallery-info"></div>
+    <div id="gallery-empty" class="empty-grid">
+      <p>Todavía no hay grabaciones.</p>
+      <p class="hint">Activa la detección de movimiento o pulsa <b>⏺ Grabar</b>.</p>
+    </div>
+    <div id="gallery-list" class="gallery-list"></div>
+  </section>
+
+  <!-- Reproductor modal de un clip -->
+  <div id="player-modal" class="modal" hidden>
+    <div class="modal-inner">
+      <video id="player-video" controls playsinline></video>
+      <div class="modal-actions">
+        <button id="player-download" class="ctrl">⬇️ Descargar</button>
+        <button id="player-delete" class="ctrl danger">🗑️ Borrar</button>
+        <button id="player-close" class="ctrl">✖ Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Pantalla: visor ============ -->
+  <section id="viewer" class="screen">
+    <header class="bar">
+      <button class="back" data-back>‹ Volver</button>
+      <span class="bar-title">Cámaras en vivo</span>
+      <button id="btn-sound" class="bar-toggle" title="Sonido de alerta">🔕</button>
+      <button id="btn-notify" class="bar-toggle" title="Notificaciones">🔔</button>
+      <span id="viewer-count" class="count-badge">0</span>
+    </header>
+
+    <div id="alert-banner" class="alert-banner" hidden></div>
+
+    <div id="empty-grid" class="empty-grid">
+      <p>No hay cámaras disponibles todavía.</p>
+      <p class="hint">Abre esta web en otro dispositivo y elige <b>“Ser cámara”</b>.</p>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
