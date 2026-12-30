@@ -1,0 +1,15 @@
+{
+  "name": "vigilancia-local",
+  "version": "1.0.0",
+  "description": "Vigilancia en red local: convierte celulares y PC en camaras y visores con WebRTC. Sin internet, todo en tu WiFi.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "selfsigned": "^5.5.0",
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}
